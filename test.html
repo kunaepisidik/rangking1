@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Layar Kejutan - Ranking 1</title>
+    <style>
+        /* Base Style mengikuti tema utama aplikasi kamu */
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .result-main-title {
+            font-size: 60px;
+            margin-bottom: 30px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        /* ==================== SCREEN KEJUTAN: ZERO CORRECT ANSWER ==================== */
+        .shock-box {
+            background: linear-gradient(135deg, #1e293b 0%, #7c2d12 100%);
+            border: 5px solid #f97316;
+            border-radius: 30px;
+            padding: 60px 40px;
+            box-shadow: 0 0 50px rgba(249, 115, 22, 0.3);
+            position: relative;
+            overflow: hidden;
+            /* Efek getar konstan untuk membangun ketegangan */
+            animation: shockWobble 0.5s ease-in-out infinite alternate;
+        }
+
+        .shock-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            /* Efek berdenyut maju mundur seperti alarm */
+            animation: pulseScale 0.8s ease-in-out infinite alternate;
+            display: inline-block;
+        }
+
+        .shock-title {
+            font-size: 52px;
+            font-weight: 900;
+            color: #ef4444;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .shock-subtitle {
+            font-size: 26px;
+            font-weight: bold;
+            color: #f97316;
+            background: rgba(15, 23, 42, 0.7);
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: 2px solid rgba(249, 115, 22, 0.4);
+            letter-spacing: 1px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        /* --- KEYFRAMES ANIMASI --- */
+        
+        /* Efek Gempa/Getar Lembut pada Box */
+        @keyframes shockWobble {
+            0% { 
+                transform: rotate(-0.5deg) scale(1); 
+            }
+            50% {
+                transform: rotate(0deg) scale(0.995);
+            }
+            100% { 
+                transform: rotate(0.5deg) scale(1.005); 
+            }
+        }
+
+        /* Efek Alarm Detak Jantung pada Emoji */
+        @keyframes pulseScale {
+            0% { 
+                transform: scale(0.85); 
+                filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.4));
+            }
+            100% { 
+                transform: scale(1.15); 
+                filter: drop-shadow(0 0 30px rgba(239, 68, 68, 0.9));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="result-main-title">🚨 PLOT TWIST!</h1>
+
+        <div class="shock-box">
+            <div class="shock-icon">🚨</div>
+            <div class="shock-title">TIDAK ADA YANG BENAR!</div>
+            <div class="shock-subtitle">⚠️ SEMUA PESERTA DIAMPUNI & LANJUT BABAK BERIKUTNYA</div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking 1 - Display Screen</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 24px;
+        }
+
+        #participantCount {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .participants-grid {
+            display: grid;
+            gap: 10px;
+            height: calc(100vh - 140px);
+        }
+
+        .participant-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .participant-card img {
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #4caf50;
+        }
+
+        .participant-card h3 {
+            margin-top: 6px;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .participant-card p {
+            font-size: 11px;
+            opacity: .8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .question-screen {
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .question-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #22c55e;
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: #1e293b;
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .question-card h1 {
+            font-size: 52px;
+            line-height: 1.4;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .option-box {
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .option-box span {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .option-box p {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .option-a {
+            background: #3b82f6;
+        }
+
+        .option-b {
+            background: #22c55e;
+        }
+
+        .option-c {
+            background: #f59e0b;
+        }
+
+        .option-d {
+            background: #ef4444;
+        }
+
+        /* ==================== FIX RESULT SCREEN ADAPTIF ==================== */
+
+        /* Judul Utama HASIL */
+        .result-main-title {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        /* Container utama hasil: Dibuat lebar penuh 100% pas ujung layar & mengunci tinggi */
+        .result-grid {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            height: 58vh;
+            /* Mengunci tinggi area agar pas satu layar tanpa scrollbar browser */
+            align-items: stretch;
+            margin-top: 10px;
+        }
+
+        /* Kolom kiri & kanan: Lebarnya diatur super dinamis oleh JavaScript (flex) */
+        .result-column {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Mengunci box agar kartu di dalam menyesuaikan diri */
+            transition: flex 0.4s ease;
+            /* Efek transisi melebar/mengecil yang halus */
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        /* Area grid utama di dalam kolom hasil */
+        .result-players {
+            display: grid;
+            gap: 8px;
+            align-content: start;
+            flex-grow: 1;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        /* Base class kartu peserta hasil */
+        .result-player {
+            background: #334155;
+            border-radius: 8px;
+            padding: 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .result-player img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3b82f6;
+        }
+
+        .result-player h3,
+        .result-player p {
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --------------------------------------------------
+           DYNAMICAL GRID TOKENS (Diatur via JS berdasarkan jumlah)
+           -------------------------------------------------- */
+
+        /* Kondisi 1: Peserta Sedikit (Ukuran Gede) */
+        .size-large {
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        }
+
+        .size-large .result-player img {
+            max-width: 90px;
+        }
+
+        .size-large .result-player h3 {
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .size-large .result-player p {
+            font-size: 10px;
+            opacity: .8;
+        }
+
+        /* Kondisi 2: Peserta Sedang */
+        .size-medium {
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        }
+
+        .size-medium .result-player img {
+            max-width: 65px;
+        }
+
+        .size-medium .result-player h3 {
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .size-medium .result-player p {
+            font-size: 9px;
+            opacity: .7;
+        }
+
+        /* Kondisi 3: Peserta Banyak (Ukuran Kecil) */
+        .size-small {
+            grid-template-columns: repeat(auto-fit, minmax(55px, 1fr));
+        }
+
+        .size-small .result-player img {
+            max-width: 45px;
+        }
+
+        .size-small .result-player h3 {
+            font-size: 9px;
+            margin-top: 3px;
+        }
+
+        .size-small .result-player p {
+            font-size: 7px;
+            opacity: .6;
+        }
+
+        /* ==================== SCREEN PANGGUNG JUARA TUNGGAL ==================== */
+        .winner-podium-box {
+            background: linear-gradient(135deg, #1e293b 0%, #1e1b4b 100%);
+            border: 4px solid #f59e0b;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 700px;
+            margin: 20px auto 0 auto;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(245, 158, 11, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: ultimatePop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .winner-crown {
+            font-size: 70px;
+            margin-bottom: 10px;
+            animation: crownFloat 2s ease-in-out infinite;
+        }
+
+        .winner-photo-wrapper {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px auto;
+        }
+
+        .winner-photo-wrapper img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #f59e0b;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
+        }
+
+        .winner-badge {
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f59e0b;
+            color: #0f172a;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .winner-name {
+            font-size: 38px;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .winner-brand {
+            font-size: 20px;
+            color: #f59e0b;
+            font-weight: bold;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        /* Efek Animasi Partikel Confetti Gabungan */
+        .confetti-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            background: #f59e0b;
+            top: -20px;
+            opacity: 0.8;
+            animation: fall 3s linear infinite;
+        }
+
+        /* Variasi Warna & Posisi Confetti */
+        .confetti-piece:nth-child(1) {
+            left: 10%;
+            background: #ef4444;
+            animation-delay: 0s;
+            animation-duration: 2.5s;
+        }
+
+        .confetti-piece:nth-child(2) {
+            left: 25%;
+            background: #3b82f6;
+            animation-delay: 0.5s;
+            animation-duration: 3s;
+        }
+
+        .confetti-piece:nth-child(3) {
+            left: 40%;
+            background: #22c55e;
+            animation-delay: 1.2s;
+            animation-duration: 2.2s;
+        }
+
+        .confetti-piece:nth-child(4) {
+            left: 55%;
+            background: #eab308;
+            animation-delay: 0.2s;
+            animation-duration: 2.8s;
+        }
+
+        .confetti-piece:nth-child(5) {
+            left: 70%;
+            background: #ec4899;
+            animation-delay: 0.8s;
+            animation-duration: 2.4s;
+        }
+
+        .confetti-piece:nth-child(6) {
+            left: 85%;
+            background: #a855f7;
+            animation-delay: 1.5s;
+            animation-duration: 3.2s;
+        }
+
+        .confetti-piece:nth-child(7) {
+            left: 95%;
+            background: #22d3ee;
+            animation-delay: 0.4s;
+            animation-duration: 2.6s;
+        }
+
+        /* Keyframes Animasi */
+        @keyframes ultimatePop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes crownFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(3deg);
+            }
+        }
+
+        @keyframes fall {
+            0% {
+                top: -20px;
+                transform: translateX(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateX(20px) rotate(180deg);
+            }
+
+            100% {
+                top: 100%;
+                transform: translateX(-20px) rotate(360deg);
+            }
+        }
+
+        /* ==================== SCREEN PRESENTASI PEMBUKA (WELCOME) ==================== */
+        #welcomeScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            z-index: 9999;
+            /* Memastikan menutup seluruh layar utama */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .welcome-content {
+            animation: welcomePopIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            padding: 20px;
+        }
+
+        .welcome-trophy {
+            font-size: 120px;
+            margin-bottom: -10px;
+            animation: welcomeTrophyFloat 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.4));
+        }
+
+        .welcome-title {
+            font-size: 75px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .welcome-subtitle {
+            font-size: 38px;
+            font-weight: 800;
+            color: #f59e0b;
+            letter-spacing: 6px;
+            text-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            text-transform: uppercase;
+        }
+
+        .welcome-divider {
+            width: 150px;
+            height: 4px;
+            background: #f59e0b;
+            margin: 25px auto;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .welcome-status-box {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 25px;
+            border-radius: 30px;
+            gap: 12px;
+            backdrop-filter: blur(5px);
+        }
+
+        .welcome-status-text {
+            font-size: 18px;
+            color: #cbd5e1;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Titik hijau berkedip tanda sistem aktif mencari player */
+        .welcome-pulse-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: welcomeDotPulse 1.6s infinite;
+        }
+
+        /* --- ANIMASI KEYFRAMES PRESENTASI --- */
+        @keyframes welcomePopIn {
+            0% {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes welcomeTrophyFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-12px) rotate(5deg);
+            }
+        }
+
+        @keyframes welcomeDotPulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="welcomeScreen" style="display: flex;">
+        <div class="welcome-content">
+            <div class="welcome-trophy">🏆</div>
+            <h1 class="welcome-title">SABTU CERIA</h1>
+            <h2 class="welcome-subtitle">RANKING 1<br>Bersama SU</h2>
+            <div class="welcome-divider"></div>
+            <div class="welcome-status-box">
+                <span class="welcome-pulse-dot"></span>
+                <p class="welcome-status-text">Menunggu para peserta bergabung ke dalam lobi...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>RANKING 1</h1>
+
+        <p>
+            Total Peserta :
+            <span id="participantCount">0</span>
+        </p>
+    </div>
+
+    <div id="participantsGrid" class="participants-grid"></div>
+    <div id="questionContainer" style="display:none;">
+
+        <div class="question-screen">
+
+            <div class="question-header">
+
+
+                <div id="questionNumber" class="question-number">
+                    SOAL 1
+                </div>
+
+                <div id="timerDisplay" style="
+        margin-top:15px;
+        font-size:60px;
+        font-weight:bold;
+        color:#f59e0b;
+        text-align:center;
+        ">
+                    10
+                </div>
+
+            </div>
+
+
+            <div class="question-card">
+
+                <h1 id="questionText">
+                    Loading...
+                </h1>
+
+            </div>
+
+            <div class="option-grid">
+
+                <div class="option-box option-a">
+                    <span>A</span>
+                    <p id="optionA"></p>
+                </div>
+
+                <div class="option-box option-b">
+                    <span>B</span>
+                    <p id="optionB"></p>
+                </div>
+
+                <div class="option-box option-c">
+                    <span>C</span>
+                    <p id="optionC"></p>
+                </div>
+
+                <div class="option-box option-d">
+                    <span>D</span>
+                    <p id="optionD"></p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="resultContainer" style="display:none;">
+
+        <div style="text-align:center; width:100%; padding: 0 20px; margin:auto;">
+
+            <h1 class="result-main-title">
+                🏆 HASIL
+            </h1>
+
+            <div id="resultMessage" style="font-size:35px; line-height:1.4; margin-bottom:25px;">
+            </div>
+
+            <div id="correctAnswerBox"></div>
+
+            <div id="resultPlayers">
+            </div>
+
+        </div>
+
+    </div>
+
+    <script type="module">
+
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+        const supabaseUrl = 'https://zwrwyfmkfxnqdcgklrrs.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3cnd5Zm1rZnhucWRjZ2tscnJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMDEyNzAsImV4cCI6MjA5NDU3NzI3MH0.JK5URjx8gfrXUGegwDNzePThYtnzjAVkXL65UiLUf8A'
+
+        const supabase = createClient(supabaseUrl, supabaseKey)
+
+        const participantsGrid = document.getElementById('participantsGrid')
+        const participantCount = document.getElementById('participantCount')
+        const questionContainer = document.getElementById('questionContainer')
+        const resultContainer = document.getElementById('resultContainer')
+
+        async function loadParticipants() {
+            try {
+                const { data, error } = await supabase
+                    .from('players')
+                    .select('*')
+                    .order('id')
+
+                if (error) {
+                    console.log(error)
+                    return
+                }
+
+                const total = data.length
+
+                // =================================================================
+                // LOGIKA ADAPTIF LAYAR PRESENTASI (WELCOME SCREEN)
+                // =================================================================
+                const welcomeScreen = document.getElementById('welcomeScreen');
+                if (welcomeScreen) {
+                    if (total === 0) {
+                        // Jika lobi kosong, tampilkan layar presentasi megah
+                        welcomeScreen.style.display = 'flex';
+                        welcomeScreen.style.opacity = '1';
+                        welcomeScreen.style.visibility = 'visible';
+                    } else {
+                        // Jika ada minimal 1 peserta masuk, sembunyikan dengan efek menghilang halus
+                        welcomeScreen.style.opacity = '0';
+                        welcomeScreen.style.visibility = 'hidden';
+                        setTimeout(() => {
+                            welcomeScreen.style.display = 'none';
+                        }, 500); // 500ms cocok dengan durasi transisi CSS
+                    }
+                }
+
+                // Update angka total peserta di header lobi
+                participantCount.innerText = total
+
+                // Jika lobi kosong, bersihkan grid lobi dan stop sampai di sini
+                if (total === 0) {
+                    participantsGrid.innerHTML = '';
+                    return;
+                }
+
+                // LOGIKA BAWAAN ASLI KAMU (Menentukan jumlah kolom dan ukuran foto)
+                let columns = 4
+                let photoSize = 140
+
+                if (total > 10) {
+                    columns = 5
+                    photoSize = 120
+                }
+
+                if (total > 20) {
+                    columns = 6
+                    photoSize = 100
+                }
+
+                if (total > 35) {
+                    columns = 8
+                    photoSize = 80
+                }
+
+                if (total > 50) {
+                    columns = 10
+                    photoSize = 70
+                }
+
+                if (total > 75) {
+                    columns = 12
+                    photoSize = 60
+                }
+
+                // Terapkan jumlah kolom ke grid style asli kamu
+                participantsGrid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`
+
+                // TIPS PERBAIKAN: Menggunakan .map().join('') jauh lebih ringan & anti-delay 
+                // dibanding melakukan looping HTML += berulang-ulang di dalam data.forEach
+                participantsGrid.innerHTML = data.map(player => `
+            <div class="participant-card">
+                <img
+                    src="${player.photo_url || 'https://via.placeholder.com/150'}"
+                    width="${photoSize}"
+                    height="${photoSize}"
+                    style="border-radius: 50%; object-fit: cover;"
+                >
+                <h3>${player.name}</h3>
+                <p>${player.brand}</p>
+            </div>
+        `).join('')
+
+            } catch (err) {
+                console.error("Terjadi kesalahan teknis pada lobi:", err);
+            }
+
+        }
+
+        loadParticipants()
+        checkGameMode()
+        loadQuestion()
+
+        async function checkGameMode() {
+
+            const { data } =
+                await supabase
+                    .from('game_state')
+                    .select('*')
+                    .eq('id', 1)
+                    .single()
+
+            if (data.show_result) {
+
+                document.querySelector('.header')
+                    .style.display = 'none'
+
+                participantsGrid.style.display = 'none'
+
+                questionContainer.style.display = 'none'
+
+                resultContainer.style.display = 'block'
+
+                showResultScreen()
+
+                return
+
+            }
+
+            if (data.status === 'playing') {
+
+                document.querySelector('.header')
+                    .style.display = 'none'
+
+                participantsGrid.style.display = 'none'
+
+                questionContainer.style.display = 'block'
+
+                resultContainer.style.display = 'none'
+
+            }
+            else {
+
+                document.querySelector('.header')
+                    .style.display = 'block'
+
+                participantsGrid.style.display = 'grid'
+
+                questionContainer.style.display = 'none'
+
+                resultContainer.style.display = 'none'
+
+            }
+
+        }
+
+        async function loadQuestion() {
+
+            const { data: gameState } =
+                await supabase
+                    .from('game_state')
+                    .select('*')
+                    .eq('id', 1)
+                    .single()
+            const { data: questions } =
+                await supabase
+                    .from('questions')
+                    .select('*')
+                    .order('id')
+
+            const question =
+                questions[gameState.current_question - 1]
+
+            if (question) {
+
+                document.getElementById('questionNumber')
+                    .innerText =
+                    `SOAL ${gameState.current_question} / ${questions.length}`
+                document.getElementById('timerDisplay')
+                    .innerText =
+                    gameState.timer
+
+                document.getElementById('questionText')
+                    .innerText =
+                    question.question
+
+                document.getElementById('optionA')
+                    .innerText =
+                    question.option_a
+
+                document.getElementById('optionB')
+                    .innerText =
+                    question.option_b
+
+                document.getElementById('optionC')
+                    .innerText =
+                    question.option_c
+
+                document.getElementById('optionD')
+                    .innerText =
+                    question.option_d
+
+            }
+
+        }
+
+        async function showResultScreen() {
+
+            const { data: gameState } =
+                await supabase
+                    .from('game_state')
+                    .select('*')
+                    .eq('id', 1)
+                    .single()
+
+            const { data: questions } =
+                await supabase
+                    .from('questions')
+                    .select('*')
+                    .order('id')
+
+            const currentQuestion =
+                questions[
+                gameState.current_question - 1
+                ]
+
+            const { data: players } =
+                await supabase
+                    .from('players')
+                    .select('*')
+
+            const survivors =
+                players.filter(
+                    p =>
+                        p.status === 'active' ||
+                        p.status === 'winner'
+                )
+
+            const eliminated =
+                players.filter(
+                    p =>
+                        p.status === 'eliminated'
+                )
+
+            document
+                .getElementById('resultMessage')
+                .innerHTML =
+                gameState.result_message
+
+            let jawabanText = ''
+
+            if (currentQuestion) {
+
+                const mapping = {
+
+                    A: currentQuestion.option_a,
+                    B: currentQuestion.option_b,
+                    C: currentQuestion.option_c,
+                    D: currentQuestion.option_d
+
+                }
+
+                jawabanText =
+                    currentQuestion.correct_answer +
+                    '. ' +
+                    mapping[
+                    currentQuestion.correct_answer
+                    ]
+
+            }
+
+            document
+                .getElementById('correctAnswerBox')
+                .innerHTML =
+                `
+                <div style="
+                    background:#22c55e;
+                    color:white;
+                    padding:25px;
+                    border-radius:20px;
+                    margin-bottom:30px;
+                    font-size:38px;
+                    font-weight:bold;
+                ">
+
+                    ✅ JAWABAN BENAR
+
+                    <br><br>
+
+                    ${jawabanText}
+
+                </div>
+                `
+
+            const survivorCards =
+                survivors.map(p => `
+                    <div class="result-player">
+                        <img src="${p.photo_url}">
+                        <h3>${p.name}</h3>
+                        <p>${p.brand}</p>
+                    </div>
+                `).join('')
+
+            const eliminatedCards =
+                eliminated.map(p => `
+                    <div class="result-player">
+                        <img src="${p.photo_url}">
+                        <h3>${p.name}</h3>
+                        <p>${p.brand}</p>
+                    </div>
+                `).join('')
+
+            // --- DI DALAM FUNGSI showResultScreen() ---
+
+            const total = survivors.length + eliminated.length
+
+            const survivorRatio = total > 0 ? (survivors.length / total) : 0.5;
+            const eliminatedRatio = total > 0 ? (eliminated.length / total) : 0.5;
+
+            const safeSurvivorRatio = Math.max(survivorRatio, 0.2);
+            const safeEliminatedRatio = Math.max(eliminatedRatio, 0.2);
+
+            // --- LOGIKA DINAMIS UKURAN KARTU LOLOS ---
+            let survivorSizeClass = 'size-small';
+            if (survivors.length <= 12) {
+                survivorSizeClass = 'size-large';
+            } else if (survivors.length <= 30) {
+                survivorSizeClass = 'size-medium';
+            }
+
+            // --- LOGIKA DINAMIS UKURAN KARTU GUGUR ---
+            let eliminatedSizeClass = 'size-small';
+            if (eliminated.length <= 12) {
+                eliminatedSizeClass = 'size-large';
+            } else if (eliminated.length <= 30) {
+                eliminatedSizeClass = 'size-medium';
+            }
+
+            // --- KODE PEMBARUAN DI DALAM FUNGSI showResultScreen() ---
+
+            // Cek apakah turnamen sudah menghasilkan Juara Tunggal (Hanya ada 1 orang lolos)
+            if (survivors.length === 1) {
+                const champion = survivors[0];
+
+                // Ubah judul utama hasil agar lebih dramatis
+                document.querySelector('.result-main-title').innerHTML = `🏆 SANG JUARA`;
+
+                // Ganti isi pesan hasil agar memunculkan nama Juara dengan tegas
+                document.getElementById('resultMessage').innerHTML = `
+                    Selamat Kepada <span style="color: #eab308; font-weight: bold;">${champion.name}</span> Brand <span style="color: #3b82f6; font-weight: bold;">${champion.brand}</span> Yang Telah Menjadi Juara Utama!
+                `;
+
+                // Suntikkan struktur khusus Panggung Juara Tunggal lengkap dengan partikel Confetti
+                document.getElementById('resultPlayers').innerHTML = `
+                    <div class="winner-podium-box">
+                        <div class="confetti-container">
+                            <div class="confetti-piece"></div>
+                            <div class="confetti-piece"></div>
+                            <div class="confetti-piece"></div>
+                            <div class="confetti-piece"></div>
+                            <div class="confetti-piece"></div>
+                            <div class="confetti-piece"></div>
+                            <div class="confetti-piece"></div>
+                        </div>
+
+                        <div class="winner-crown">👑</div>
+                        
+                        <div class="winner-photo-wrapper">
+                            <img src="${champion.photo_url}" alt="${champion.name}">
+                            <div class="winner-badge">RANKING 1</div>
+                        </div>
+
+                        <div class="winner-name">${champion.name}</div>
+                        <div class="winner-brand">${champion.brand}</div>
+                    </div>
+                `;
+
+            } else {
+                // KONDISI NORMAL: Jika pemenang masih banyak atau belum masuk babak final tunggal
+
+                // Kembalikan judul bawaan semula jika keadaan berubah secara realtime
+                document.querySelector('.result-main-title').innerHTML = `🏆 HASIL`;
+                if (gameState.result_message === 'TIDAK ADA PESERTA YANG MENJAWAB BENAR. SEMUA PESERTA LANJUT.') {
+                    document.getElementById('resultMessage').innerHTML = `
+        <div style="background: linear-gradient(135deg, #7c2d12, #ef4444); color: white; padding: 12px 25px; border-radius: 12px; font-size: 24px; font-weight: bold; text-align: center; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); margin: 15px auto; width: max-content; max-width: 90%; animation: goyang 1.5s ease-in-out infinite;">
+            🚨 TIDAK ADA PESERTA YANG MENJAWAB BENAR. SEMUA PESERTA LANJUT!
+        </div>
+        <style>
+            @keyframes goyang {
+                0%, 100% { transform: translateX(0) rotate(0deg); }
+                20% { transform: translateX(-6px) rotate(-1.5deg); }
+                40% { transform: translateX(5px) rotate(1deg); }
+                60% { transform: translateX(-4px) rotate(-1deg); }
+                80% { transform: translateX(3px) rotate(0.5deg); }
+            }
+        </style>
+    `;
+                } else {
+                    document.getElementById('resultMessage').innerHTML = gameState.result_message;
+                }
+
+                // Hitung Rasio dan Tentukan Token Class Ukuran seperti logika adaptif sebelumnya
+                const total = survivors.length + eliminated.length;
+                const survivorRatio = total > 0 ? (survivors.length / total) : 0.5;
+                const eliminatedRatio = total > 0 ? (eliminated.length / total) : 0.5;
+
+                const safeSurvivorRatio = Math.max(survivorRatio, 0.2);
+                const safeEliminatedRatio = Math.max(eliminatedRatio, 0.2);
+
+                let survivorSizeClass = 'size-small';
+                if (survivors.length <= 12) {
+                    survivorSizeClass = 'size-large';
+                } else if (survivors.length <= 30) {
+                    survivorSizeClass = 'size-medium';
+                }
+
+                let eliminatedSizeClass = 'size-small';
+                if (eliminated.length <= 12) {
+                    eliminatedSizeClass = 'size-large';
+                } else if (eliminated.length <= 30) {
+                    eliminatedSizeClass = 'size-medium';
+                }
+
+                // Cetak Layout Dua Kolom Sejajar Dinamis (Lolos vs Gugur)
+                document.getElementById('resultPlayers').innerHTML = `
+                    <div class="result-grid">
+
+                        <div class="result-column" style="flex: ${safeSurvivorRatio};">
+                            <div class="result-title" style="color: #22c55e;">
+                                ✅ LOLOS (${survivors.length})
+                            </div>
+                            <div class="result-players ${survivorSizeClass}">
+                                ${survivorCards}
+                            </div>
+                        </div>
+
+                        <div class="result-column" style="flex: ${safeEliminatedRatio};">
+                            <div class="result-title" style="color: #ef4444;">
+                                ❌ GUGUR (${eliminated.length})
+                            </div>
+                            <div class="result-players ${eliminatedSizeClass}">
+                                ${eliminatedCards}
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+
+            }
+
+            //         document
+            //             .getElementById('resultPlayers')
+            //             .innerHTML =
+            //             `
+            //             <div class="result-grid">
+
+            //                 <!-- Kolom LOLOS -->
+            //                 <div class="result-column" style="flex: ${safeSurvivorRatio};">
+
+            //                     <div class="result-title" style="color: #22c55e;">
+            //                         ✅ LOLOS (${survivors.length})
+            //                     </div>
+
+            //                     <!-- Class ukuran disuntikkan secara dinamis di sini -->
+            //                     <div class="result-players ${survivorSizeClass}">
+            //                         ${survivorCards}
+            //                     </div>
+
+            //                 </div>
+
+            //                 <!-- Kolom GUGUR -->
+            //                 <div class="result-column" style="flex: ${safeEliminatedRatio};">
+
+            //                     <div class="result-title" style="color: #ef4444;">
+            //                         ❌ GUGUR (${eliminated.length})
+            //                     </div>
+
+            //                     <!-- Class ukuran disuntikkan secara dinamis di sini -->
+            //                     <div class="result-players ${eliminatedSizeClass}">
+            //                         ${eliminatedCards}
+            //                     </div>
+
+            //                 </div>
+
+            //             </div>
+
+            // `
+
+        }
+
+        // realtime players
+        supabase
+            .channel('players-channel')
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'players'
+                },
+                () => {
+
+                    loadParticipants()
+                    showResultScreen()
+
+                }
+            )
+            .subscribe()
+
+        // realtime game_state
+        supabase
+            .channel('game-state-channel')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'UPDATE',
+                    schema: 'public',
+                    table: 'game_state'
+                },
+                () => {
+
+                    checkGameMode()
+                    loadQuestion()
+
+                }
+            )
+            .subscribe()
+        supabase
+            .channel('timer-channel')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'UPDATE',
+                    schema: 'public',
+                    table: 'game_state'
+                },
+                (payload) => {
+
+                    document
+                        .getElementById('timerDisplay')
+                        .innerText =
+                        payload.new.timer
+
+                }
+            )
+            .subscribe()
+
+    </script>
+
+</body>
+
+</html>

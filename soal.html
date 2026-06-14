@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kelola Soal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .card h2 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: none;
+            height: 120px;
+        }
+
+        .answer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .save-btn {
+            background: #22c55e;
+            color: white;
+        }
+
+        .question-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .question-card {
+            background: #334155;
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .question-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .question-card p {
+            margin-bottom: 5px;
+            opacity: .9;
+        }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn {
+            flex: 1;
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            flex: 1;
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .total-soal {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        @media(max-width:900px) {
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="header">
+
+        <h1>📚 Kelola Soal</h1>
+
+        <p>
+            Total Soal :
+            <span id="totalQuestion" class="total-soal">
+                0
+            </span>
+        </p>
+
+    </div>
+
+    <div class="container">
+
+        <!-- FORM -->
+
+        <div class="card">
+
+            <h2>➕ Tambah Soal</h2>
+
+            <textarea id="question" placeholder="Masukkan pertanyaan..."></textarea>
+
+            <div class="answer-grid">
+
+                <input id="optionA" type="text" placeholder="Pilihan A">
+
+                <input id="optionB" type="text" placeholder="Pilihan B">
+
+                <input id="optionC" type="text" placeholder="Pilihan C">
+
+                <input id="optionD" type="text" placeholder="Pilihan D">
+
+            </div>
+
+            <select id="correctAnswer">
+
+                <option value="A">
+                    Jawaban Benar A
+                </option>
+
+                <option value="B">
+                    Jawaban Benar B
+                </option>
+
+                <option value="C">
+                    Jawaban Benar C
+                </option>
+
+                <option value="D">
+                    Jawaban Benar D
+                </option>
+
+            </select>
+
+            <button id="saveQuestionBtn" class="btn save-btn">
+                💾 SIMPAN SOAL
+            </button>
+
+        </div>
+
+        <!-- DAFTAR SOAL -->
+
+        <div class="card">
+
+            <h2>📋 Daftar Soal</h2>
+
+            <div id="questionList" class="question-list">
+
+            </div>
+
+        </div>
+        <script type="module">
+
+            import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+            const supabaseUrl = 'https://zwrwyfmkfxnqdcgklrrs.supabase.co'
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3cnd5Zm1rZnhucWRjZ2tscnJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMDEyNzAsImV4cCI6MjA5NDU3NzI3MH0.JK5URjx8gfrXUGegwDNzePThYtnzjAVkXL65UiLUf8A'
+
+            const supabase = createClient(
+                supabaseUrl,
+                supabaseKey
+            )
+
+            const saveQuestionBtn =
+                document.getElementById('saveQuestionBtn')
+
+            const questionList =
+                document.getElementById('questionList')
+
+            const totalQuestion =
+                document.getElementById('totalQuestion')
+
+            async function loadQuestions() {
+
+                const { data, error } = await supabase
+                    .from('questions')
+                    .select('*')
+                    .order('id')
+
+                if (error) {
+                    console.log(error)
+                    return
+                }
+
+                totalQuestion.innerText =
+                    data.length
+
+                questionList.innerHTML = ''
+
+                data.forEach(question => {
+
+                    questionList.innerHTML += `
+
+        <div class="question-card">
+
+            <h3>
+                ${question.question}
+            </h3>
+
+            <p>
+                A. ${question.option_a}
+            </p>
+
+            <p>
+                B. ${question.option_b}
+            </p>
+
+            <p>
+                C. ${question.option_c}
+            </p>
+
+            <p>
+                D. ${question.option_d}
+            </p>
+
+            <p>
+                <b>
+                Jawaban :
+                ${question.correct_answer}
+                </b>
+            </p>
+
+        </div>
+
+        `
+
+                })
+
+            }
+
+            loadQuestions()
+
+            saveQuestionBtn
+                .addEventListener('click', async () => {
+
+                    const question =
+                        document.getElementById('question').value
+
+                    const optionA =
+                        document.getElementById('optionA').value
+
+                    const optionB =
+                        document.getElementById('optionB').value
+
+                    const optionC =
+                        document.getElementById('optionC').value
+
+                    const optionD =
+                        document.getElementById('optionD').value
+
+                    const correctAnswer =
+                        document.getElementById('correctAnswer').value
+
+                    if (
+                        question === '' ||
+                        optionA === '' ||
+                        optionB === '' ||
+                        optionC === '' ||
+                        optionD === ''
+                    ) {
+                        alert('Lengkapi semua data')
+                        return
+                    }
+
+                    const { error } = await supabase
+                        .from('questions')
+                        .insert([
+                            {
+                                question: question,
+                                option_a: optionA,
+                                option_b: optionB,
+                                option_c: optionC,
+                                option_d: optionD,
+                                correct_answer: correctAnswer
+                            }
+                        ])
+
+                    if (error) {
+
+                        console.log(error)
+                        alert('Gagal menyimpan soal')
+
+                    } else {
+
+                        document.getElementById('question').value = ''
+                        document.getElementById('optionA').value = ''
+                        document.getElementById('optionB').value = ''
+                        document.getElementById('optionC').value = ''
+                        document.getElementById('optionD').value = ''
+
+                        loadQuestions()
+
+                        alert('Soal berhasil disimpan')
+
+                    }
+
+                })
+
+        </script>
+</body>
+
+</html>

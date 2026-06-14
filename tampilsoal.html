@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kelola Soal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            margin: auto;
+            padding: 15px;
+        }
+
+        .question-number {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number h1 {
+            font-size: 32px;
+            color: #22c55e;
+        }
+
+        .question-card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        .question-card h2 {
+            font-size: 24px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .answer {
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .answer-a {
+            background: #3b82f6;
+        }
+
+        .answer-b {
+            background: #22c55e;
+        }
+
+        .answer-c {
+            background: #f59e0b;
+        }
+
+        .answer-d {
+            background: #ef4444;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .controls button {
+            border: none;
+            border-radius: 15px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .prev-btn {
+            background: #64748b;
+            color: white;
+        }
+
+        .next-btn {
+            background: #22c55e;
+            color: white;
+        }
+
+        .finish-btn {
+            background: #ef4444;
+            color: white;
+            grid-column: 1/3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="question-number">
+
+            <h1 id="questionNumber">
+                SOAL 1
+            </h1>
+
+            <div id="timerDisplay" style="
+    margin-top:10px;
+    font-size:40px;
+    font-weight:bold;
+    color:#f59e0b;
+    ">
+                10
+            </div>
+
+        </div>
+
+        <div class="question-card">
+
+            <h2 id="questionText">
+                Loading...
+            </h2>
+
+        </div>
+
+        <div class="answers">
+
+            <div class="answer answer-a" id="optionA"></div>
+
+            <div class="answer answer-b" id="optionB"></div>
+
+            <div class="answer answer-c" id="optionC"></div>
+
+            <div class="answer answer-d" id="optionD"></div>
+
+        </div>
+
+        <div class="controls">
+
+            <button class="prev-btn" id="prevBtn">
+                ◀ PREV
+            </button>
+
+            <button class="next-btn" id="nextBtn">
+                NEXT ▶
+            </button>
+            <button class="finish-btn" id="startTimerBtn">
+                ⏰ MULAI TIMER
+            </button>
+            <button id="showResultBtn" class="finish-btn">
+                🏆 TAMPILKAN HASIL
+            </button>
+            <button class="finish-btn" id="adminBtn">
+                🏠 ADMIN PANEL
+            </button>
+
+        </div>
+
+    </div>
+
+    <script type="module">
+
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+        const supabaseUrl = 'https://zwrwyfmkfxnqdcgklrrs.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3cnd5Zm1rZnhucWRjZ2tscnJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMDEyNzAsImV4cCI6MjA5NDU3NzI3MH0.JK5URjx8gfrXUGegwDNzePThYtnzjAVkXL65UiLUf8A'
+
+        const supabase = createClient(
+            supabaseUrl,
+            supabaseKey
+        )
+
+        const questionText =
+            document.getElementById('questionText')
+
+        let timerInterval = null
+
+        async function loadQuestion() {
+
+            const { data: gameState } =
+                await supabase
+                    .from('game_state')
+                    .select('current_question')
+                    .eq('id', 1)
+                    .single()
+
+            const { data: questions } =
+                await supabase
+                    .from('questions')
+                    .select('*')
+                    .order('id')
+
+            const question =
+                questions[gameState.current_question - 1]
+
+            if (question) {
+
+                document.getElementById('questionNumber')
+                    .innerText =
+                    `SOAL ${gameState.current_question} / ${questions.length}`
+
+                document.getElementById('questionText')
+                    .innerText =
+                    question.question
+
+                document.getElementById('optionA')
+                    .innerText =
+                    'A. ' + question.option_a
+
+                document.getElementById('optionB')
+                    .innerText =
+                    'B. ' + question.option_b
+
+                document.getElementById('optionC')
+                    .innerText =
+                    'C. ' + question.option_c
+
+                document.getElementById('optionD')
+                    .innerText =
+                    'D. ' + question.option_d
+
+            }
+
+        }
+        loadQuestion()
+
+        supabase
+            .channel('game-state-channel')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'UPDATE',
+                    schema: 'public',
+                    table: 'game_state'
+                },
+                () => {
+
+                    loadQuestion()
+
+                }
+            )
+            .subscribe()
+
+
+        document
+            .getElementById('nextBtn')
+            .addEventListener('click', async () => {
+
+                const { data } =
+                    await supabase
+                        .from('game_state')
+                        .select('current_question')
+                        .eq('id', 1)
+                        .single()
+
+                const { data: questions } =
+                    await supabase
+                        .from('questions')
+                        .select('id')
+
+                if (data.current_question >= questions.length) {
+                    return
+                }
+
+                await supabase
+                    .from('game_state')
+                    .update({
+
+                        current_question:
+                            data.current_question + 1,
+
+                        show_result: false,
+
+                        result_message: ''
+
+                    })
+                    .eq('id', 1)
+
+            })
+        document
+            .getElementById('prevBtn')
+            .addEventListener('click', async () => {
+
+                const { data } =
+                    await supabase
+                        .from('game_state')
+                        .select('current_question')
+                        .eq('id', 1)
+                        .single()
+
+                if (data.current_question <= 1) {
+                    return
+                }
+
+                await supabase
+                    .from('game_state')
+                    .update({
+
+                        current_question:
+                            data.current_question - 1,
+
+                        show_result: false,
+
+                        result_message: ''
+
+                    })
+                    .eq('id', 1)
+
+            })
+        document
+            .getElementById('adminBtn')
+            .addEventListener('click', () => {
+
+                window.location.href = 'admin.html'
+
+            })
+
+        async function startTimer() {
+
+            clearInterval(timerInterval)
+
+            let time = 10
+
+            document.getElementById('timerDisplay')
+                .innerText = time
+
+            await supabase
+                .from('game_state')
+                .update({
+                    timer: time,
+                    timer_running: true
+                })
+                .eq('id', 1)
+
+            timerInterval = setInterval(async () => {
+
+                time--
+
+                document.getElementById('timerDisplay')
+                    .innerText = time
+
+                await supabase
+                    .from('game_state')
+                    .update({
+                        timer: time
+                    })
+                    .eq('id', 1)
+
+                if (time <= 0) {
+
+                    clearInterval(timerInterval)
+
+                    await supabase
+                        .from('game_state')
+                        .update({
+                            timer: 0,
+                            timer_running: false
+                        })
+                        .eq('id', 1)
+
+                }
+
+            }, 1000)
+
+        }
+
+        async function showResult() {
+
+            const { data: gameState } =
+                await supabase
+                    .from('game_state')
+                    .select('*')
+                    .eq('id', 1)
+                    .single()
+
+            if (gameState.show_result) {
+                return
+            }
+
+            const { data: questions } =
+                await supabase
+                    .from('questions')
+                    .select('*')
+                    .order('id')
+
+            const question =
+                questions[
+                gameState.current_question - 1
+                ]
+
+            const correctAnswer =
+                question.correct_answer 
+
+            const { data: activePlayers } =
+                await supabase
+                    .from('players')
+                    .select('*')
+                    .eq('status', 'active')
+
+            let jumlahBenar = 0
+
+            const hasilPeserta = []
+
+            for (const player of activePlayers) {
+
+                const { data: answer } =
+                    await supabase
+                        .from('answers')
+                        .select('*')
+                        .eq('player_id', player.id)
+                        .eq(
+                            'question_number',
+                            gameState.current_question
+                        )
+                        .maybeSingle()
+
+                const benar =
+                    answer &&
+                    answer.answer === correctAnswer
+
+                hasilPeserta.push({
+                    id: player.id,
+                    benar
+                })
+
+                if (benar) {
+                    jumlahBenar++
+                }
+
+            }
+            if (jumlahBenar === 0) {
+
+                await supabase
+                    .from('game_state')
+                    .update({
+                        show_result: true,
+                        result_message:
+                            'TIDAK ADA PESERTA YANG MENJAWAB BENAR. SEMUA PESERTA LANJUT.'
+                    })
+                    .eq('id', 1)
+
+                return
+
+            }
+            for (const peserta of hasilPeserta) {
+
+                if (!peserta.benar) {
+
+                    await supabase
+                        .from('players')
+                        .update({
+                            status: 'eliminated'
+                        })
+                        .eq('id', peserta.id)
+
+                }
+
+            }
+            const { data: survivors } =
+                await supabase
+                    .from('players')
+                    .select('*')
+                    .eq('status', 'active')
+
+            if (survivors.length === 1) {
+
+                await supabase
+                    .from('players')
+                    .update({
+                        status: 'winner'
+                    })
+                    .eq('id', survivors[0].id)
+
+                await supabase
+                    .from('game_state')
+                    .update({
+                        show_result: true,
+                        result_message:
+                            `JUARA: ${survivors[0].name}`
+                    })
+                    .eq('id', 1)
+
+                return
+
+            }
+            await supabase
+                .from('game_state')
+                .update({
+                    show_result: true,
+                    result_message: ''
+                })
+                .eq('id', 1)
+
+        }
+
+        document
+            .getElementById('startTimerBtn')
+            .addEventListener(
+                'click',
+                startTimer
+            )
+
+        document
+            .getElementById('showResultBtn')
+            .addEventListener(
+                'click',
+                () => {
+
+                    showResult()
+
+                }
+            )
+
+        supabase
+            .channel('timer-channel')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'UPDATE',
+                    schema: 'public',
+                    table: 'game_state'
+                },
+                (payload) => {
+
+                    document
+                        .getElementById('timerDisplay')
+                        .innerText =
+                        payload.new.timer
+
+                }
+            )
+            .subscribe()
+    </script>
+</body>
+
+</html>
